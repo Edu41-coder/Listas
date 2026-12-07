@@ -1,9 +1,9 @@
 # Etapas del proyecto
 
 ## Etapa 0 — Preparación
-- [ ] Dar permisos de escritura a la carpeta del proyecto
+- [x] Dar permisos de escritura a la carpeta del proyecto
 - [x] `CLAUDE.md` y este plan
-- [ ] `git init`
+- [x] `git init`
 - [x] `.gitignore`
 
 ## Etapa 1 — App web funcional
@@ -23,13 +23,16 @@
 - [x] `capacitor.config.json` (appId `com.listas.app`, webDir `www`)
 
 ## Etapa 4 — Subir a GitHub
-- [ ] Crear el repositorio en GitHub
-- [ ] Primer commit y push
+- [x] Crear el repositorio en GitHub
+- [x] Primer commit y push
 
 ## Etapa 5 — Compilar el APK con GitHub Actions
-- [ ] Generar una clave de firma (keystore) y guardarla en los secrets del repo
-- [ ] Workflow `.github/workflows/android.yml`: compila el APK firmado
-- [ ] Al crear un tag `vX.Y.Z`, publicar el APK en GitHub Releases
+- [x] Generar una clave de firma (`~/listas-firma/listas.p12`, fuera del repo)
+- [ ] Guardar la clave en los secrets del repo (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`)
+- [ ] Hacer copia de seguridad de `~/listas-firma/` (sin ella no se pueden publicar actualizaciones)
+- [x] Iconos y splash de Android en `assets/`
+- [x] Workflow `.github/workflows/android.yml`: compila el APK firmado
+- [x] Al crear un tag `vX.Y.Z`, publicar el APK en GitHub Releases
 
 ## Etapa 6 — Instalar en el teléfono
 - [ ] Descargar `listas.apk` desde Releases en el Android

@@ -1,0 +1,80 @@
+# Compila el APK de Android firmado.
+# - Cada push a main: el APK queda como "artifact" en la pestaña Actions.
+# - Cada tag vX.Y.Z: además se publica en GitHub Releases (para descargarlo desde el teléfono).
+#
+# Secrets necesarios (Settings → Secrets and variables → Actions):
+#   KEYSTORE_BASE64    keystore .p12 codificado en base64
+#   KEYSTORE_PASSWORD  contraseña del keystore (y de la clave)
+#   KEY_ALIAS          alias de la clave (listas)
+
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Crear proyecto Android con Capacitor
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Generar iconos y splash desde assets/
+        continue-on-error: true
+        run: npx --yes @capacitor/assets generate --android
+
+      - name: Poner número de versión
+        run: |
+          # versionCode debe crecer en cada build para que Android acepte la actualización
+          CODE=${{ github.run_number }}
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then NAME="${GITHUB_REF_NAME#v}"; else NAME="0.0.$CODE"; fi
+          sed -i -E "s/versionCode [0-9]+/versionCode $CODE/; s/versionName \"[^\"]*\"/versionName \"$NAME\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+
+      - name: Recuperar la clave de firma
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/listas.p12"
+
+      - name: Compilar APK firmado
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/listas.p12" \
+            -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}" \
+            -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" \
+            -Pandroid.injected.signing.key.password="${{ secrets.KEYSTORE_PASSWORD }}"
+          cp app/build/outputs/apk/release/app-release.apk ../listas.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: listas-apk
+          path: listas.apk
+
+      - name: Publicar en GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: listas.apk
+          generate_release_notes: true

@@ -32,6 +32,7 @@ www/                  # La app web (es lo que Capacitor mete en el APK)
   manifest.webmanifest
   sw.js               # Service worker (modo offline / PWA)
   icons/
+assets/               # Iconos y splash de Android (@capacitor/assets en la CI)
 package.json          # Dependencias de Capacitor
 capacitor.config.json # appId: com.listas.app, webDir: www
 .github/workflows/    # CI que compila y publica el APK
@@ -74,8 +75,10 @@ o `npx serve www`. Usar las herramientas de desarrollo del navegador en modo mó
 3. En el teléfono: abrir la página de Releases, descargar `listas.apk`, instalar
    (permitir "orígenes desconocidos" la primera vez).
 
-El APK se firma siempre con la **misma clave** (guardada en los secrets del repo),
-para que las actualizaciones se instalen encima sin borrar los datos.
+El APK se firma siempre con la **misma clave** para que las actualizaciones se instalen
+encima sin borrar los datos. La clave está en `~/listas-firma/listas.p12` (nunca en el repo)
+y en los secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` y `KEY_ALIAS`. La firma se pasa a
+Gradle con `-Pandroid.injected.signing.*`; `versionCode` = número de ejecución de la CI.
 
 ## Convenciones
 
